@@ -30599,6 +30599,26 @@ paths:
         name: event
         schema:
           type: integer
+      - description: |-
+          * `1` - Draft
+          * `2` - Finalizing
+          * `3` - Finalized
+          * `4` - Approved
+          * `5` - Failed
+        explode: true
+        in: query
+        name: status
+        schema:
+          items:
+            enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            type: integer
+          type: array
+        style: form
       - description: A search term.
         in: query
         name: search
@@ -32230,6 +32250,26 @@ paths:
         name: event
         schema:
           type: number
+      - description: |-
+          * `1` - Draft
+          * `2` - Finalizing
+          * `3` - Finalized
+          * `4` - Approved
+          * `5` - Failed
+        explode: true
+        in: query
+        name: status
+        schema:
+          items:
+            enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            type: integer
+          type: array
+        style: form
       - description: A search term.
         in: query
         name: search
