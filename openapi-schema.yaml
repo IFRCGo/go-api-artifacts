@@ -30870,6 +30870,7 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
   /api/v2/add_cronjob_log/:
