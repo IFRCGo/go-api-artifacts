@@ -19135,29 +19135,6 @@ components:
       - count
       - results
       type: object
-    PaginatedPublicActiveDrefList:
-      properties:
-        count:
-          example: 123
-          type: integer
-        next:
-          example: http://api.example.org/accounts/?offset=400&limit=100
-          format: uri
-          nullable: true
-          type: string
-        previous:
-          example: http://api.example.org/accounts/?offset=200&limit=100
-          format: uri
-          nullable: true
-          type: string
-        results:
-          items:
-            $ref: '#/components/schemas/PublicActiveDref'
-          type: array
-      required:
-      - count
-      - results
-      type: object
     PaginatedPublicOpsLearningList:
       properties:
         count:
@@ -27359,85 +27336,6 @@ components:
       - sector
       - translation_module_original_language
       type: object
-    PublicActiveDref:
-      properties:
-        appeal_code:
-          maxLength: 255
-          nullable: true
-          type: string
-        application_type:
-          readOnly: true
-          type: string
-        application_type_display:
-          readOnly: true
-          type: string
-        country:
-          description: Affected County
-          nullable: true
-          type: integer
-        country_details:
-          allOf:
-          - $ref: '#/components/schemas/MiniCountry'
-          readOnly: true
-        created_at:
-          format: date-time
-          readOnly: true
-          type: string
-        disaster_category:
-          allOf:
-          - $ref: '#/components/schemas/ApiAlertLevelEnumKey'
-          maximum: 2147483647
-          minimum: -2147483648
-          nullable: true
-        disaster_category_display:
-          readOnly: true
-          type: string
-        disaster_type:
-          nullable: true
-          type: integer
-        disaster_type_details:
-          allOf:
-          - $ref: '#/components/schemas/DisasterType'
-          readOnly: true
-        event:
-          nullable: true
-          type: integer
-        id:
-          readOnly: true
-          type: integer
-        status:
-          allOf:
-          - $ref: '#/components/schemas/DrefDrefStatusEnumKey'
-          maximum: 2147483647
-          minimum: -2147483648
-        status_display:
-          readOnly: true
-          type: string
-        title:
-          maxLength: 255
-          type: string
-        type_of_dref:
-          allOf:
-          - $ref: '#/components/schemas/DrefDrefDrefTypeEnumKey'
-          maximum: 2147483647
-          minimum: -2147483648
-          nullable: true
-          title: Dref type
-        type_of_dref_display:
-          readOnly: true
-          type: string
-      required:
-      - application_type
-      - application_type_display
-      - country_details
-      - created_at
-      - disaster_category_display
-      - disaster_type_details
-      - id
-      - status_display
-      - title
-      - type_of_dref_display
-      type: object
     PublicAreaResponse:
       properties:
         component_responses:
@@ -30737,26 +30635,6 @@ paths:
         name: event
         schema:
           type: integer
-      - description: |-
-          * `1` - Draft
-          * `2` - Finalizing
-          * `3` - Finalized
-          * `4` - Approved
-          * `5` - Failed
-        explode: true
-        in: query
-        name: status
-        schema:
-          items:
-            enum:
-            - 1
-            - 2
-            - 3
-            - 4
-            - 5
-            type: integer
-          type: array
-        style: form
       - description: A search term.
         in: query
         name: search
@@ -30972,7 +30850,6 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
-      - {}
       tags:
       - api
   /api/v2/add_cronjob_log/:
@@ -32389,26 +32266,6 @@ paths:
         name: event
         schema:
           type: number
-      - description: |-
-          * `1` - Draft
-          * `2` - Finalizing
-          * `3` - Finalized
-          * `4` - Approved
-          * `5` - Failed
-        explode: true
-        in: query
-        name: status
-        schema:
-          items:
-            enum:
-            - 1
-            - 2
-            - 3
-            - 4
-            - 5
-            type: integer
-          type: array
-        style: form
       - description: A search term.
         in: query
         name: search
@@ -35033,9 +34890,11 @@ paths:
   /api/v2/dref-final-report/:
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_list
       parameters:
       - description: A search term.
@@ -35083,13 +34942,16 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_create
       parameters:
       - in: query
@@ -35130,16 +34992,19 @@ paths:
   /api/v2/dref-final-report/{id}/:
     delete:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_destroy
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35158,16 +35023,19 @@ paths:
       - api
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_retrieve
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35189,20 +35057,24 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     patch:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_partial_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35239,16 +35111,19 @@ paths:
       - api
     put:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35287,16 +35162,19 @@ paths:
   /api/v2/dref-final-report/{id}/approve/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_approve_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35323,16 +35201,19 @@ paths:
   /api/v2/dref-final-report/{id}/finalize/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_final_report_finalize_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Final Report.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35359,11 +35240,37 @@ paths:
   /api/v2/dref-op-update/:
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_list
       parameters:
+      - description: |-
+          * `1` - Draft
+          * `2` - Finalizing
+          * `3` - Finalized
+          * `4` - Approved
+          * `5` - Failed
+        in: query
+        name: status
+        schema:
+          enum:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          type: integer
+      - explode: true
+        in: query
+        name: dref
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
       - description: A search term.
         in: query
         name: search
@@ -35409,13 +35316,16 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_create
       parameters:
       - in: query
@@ -35456,16 +35366,19 @@ paths:
   /api/v2/dref-op-update/{id}/:
     delete:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_destroy
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35484,16 +35397,19 @@ paths:
       - api
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_retrieve
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35515,20 +35431,24 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     patch:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_partial_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35565,16 +35485,19 @@ paths:
       - api
     put:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35613,16 +35536,19 @@ paths:
   /api/v2/dref-op-update/{id}/approve/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_approve_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35649,16 +35575,19 @@ paths:
   /api/v2/dref-op-update/{id}/finalize/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_op_update_finalize_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this Dref Operational Update.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35805,11 +35734,41 @@ paths:
   /api/v2/dref/:
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_list
       parameters:
+      - description: |-
+          * `1` - Draft
+          * `2` - Finalizing
+          * `3` - Finalized
+          * `4` - Approved
+          * `5` - Failed
+        explode: true
+        in: query
+        name: status
+        schema:
+          items:
+            enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            type: integer
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: country
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
       - description: A search term.
         in: query
         name: search
@@ -35855,13 +35814,16 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_create
       parameters:
       - in: query
@@ -35930,16 +35892,19 @@ paths:
   /api/v2/dref/{id}/:
     delete:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_destroy
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35958,16 +35923,19 @@ paths:
       - api
     get:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_retrieve
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -35989,20 +35957,24 @@ paths:
       - tokenAuth: []
       - basicAuth: []
       - cookieAuth: []
+      - {}
       tags:
       - api
     patch:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_partial_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -36039,16 +36011,19 @@ paths:
       - api
     put:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_update
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -36087,16 +36062,19 @@ paths:
   /api/v2/dref/{id}/approve/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_approve_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -36134,16 +36112,19 @@ paths:
   /api/v2/dref/{id}/finalize/:
     post:
       description: |-
-        A class-based view mixin that wraps the request in a revision.
+        Allow unauthenticated users to access only the `list`/`retrieve` actions.
 
-        The revision will have it's user set from the request automatically.
+        Access to approved (status=4) records is granted through `get_queryset` via
+        `filter_dref_queryset_by_user_access`; every other action keeps requiring
+        authentication through the viewset's `permission_classes`.
       operationId: api_v2_dref_finalize_create
       parameters:
-      - in: path
+      - description: A unique integer value identifying this dref.
+        in: path
         name: id
         required: true
         schema:
-          type: string
+          type: integer
       - in: query
         name: format
         schema:
@@ -48437,130 +48418,6 @@ paths:
       responses:
         '200':
           description: No response body
-      security:
-      - tokenAuth: []
-      - basicAuth: []
-      - cookieAuth: []
-      - {}
-      tags:
-      - api
-  /api/v2/public-active-dref/:
-    get:
-      description: Approved DREFs that are still running, for public pages such as
-        the DREF landing page.
-      operationId: api_v2_public_active_dref_list
-      parameters:
-      - explode: true
-        in: query
-        name: country
-        schema:
-          items:
-            type: integer
-          type: array
-        style: form
-      - in: query
-        name: created_at__lte
-        schema:
-          format: date
-          type: string
-      - in: query
-        name: created_at__gte
-        schema:
-          format: date
-          type: string
-      - description: |-
-          * `0` - Imminent
-          * `1` - Assessment
-          * `2` - Response
-          * `3` - Loan
-        explode: true
-        in: query
-        name: type_of_dref
-        schema:
-          items:
-            enum:
-            - 0
-            - 1
-            - 2
-            - 3
-            nullable: true
-            title: Dref type
-            type: integer
-          type: array
-        style: form
-      - in: query
-        name: disaster_type
-        schema:
-          type: integer
-      - in: query
-        name: appeal_code
-        schema:
-          type: string
-      - in: query
-        name: event
-        schema:
-          type: integer
-      - description: |-
-          * `1` - Draft
-          * `2` - Finalizing
-          * `3` - Finalized
-          * `4` - Approved
-          * `5` - Failed
-        explode: true
-        in: query
-        name: status
-        schema:
-          items:
-            enum:
-            - 1
-            - 2
-            - 3
-            - 4
-            - 5
-            type: integer
-          type: array
-        style: form
-      - description: A search term.
-        in: query
-        name: search
-        required: false
-        schema:
-          type: string
-      - description: Which field to use when ordering the results.
-        in: query
-        name: ordering
-        required: false
-        schema:
-          type: string
-      - description: Number of results to return per page.
-        in: query
-        name: limit
-        required: false
-        schema:
-          type: integer
-      - description: The initial index from which to return the results.
-        in: query
-        name: offset
-        required: false
-        schema:
-          type: integer
-      - in: query
-        name: format
-        schema:
-          enum:
-          - csv
-          - json
-          type: string
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedPublicActiveDrefList'
-            text/csv:
-              schema:
-                $ref: '#/components/schemas/PaginatedPublicActiveDrefList'
-          description: ''
       security:
       - tokenAuth: []
       - basicAuth: []
