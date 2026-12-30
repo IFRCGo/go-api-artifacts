@@ -1285,6 +1285,17 @@ components:
       - token
       - username
       type: object
+    CodeName:
+      description: 'Filter option: send the code, show the name.'
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+      type: object
     CompletedDrefOperations:
       properties:
         appeal_code:
@@ -3088,6 +3099,16 @@ components:
       - id
       - supporting_type_display
       type: object
+    CoverageEnum:
+      description: |-
+        * `Global` - Global
+        * `Regional` - Regional
+        * `Local` - Local
+      enum:
+      - Global
+      - Regional
+      - Local
+      type: string
     CustomPerWorkPlanComponent:
       description: Mixin adds nested create feature
       properties:
@@ -10221,6 +10242,20 @@ components:
       - event
       - id
       type: object
+    ExpirationPeriodEnum:
+      description: |-
+        * `Expired` - Expired
+        * `0-6 Months` - Months 0 6
+        * `6-12 Months` - Months 6 12
+        * `12-24 Months` - Months 12 24
+        * `24+ Months` - Months 24 Plus
+      enum:
+      - Expired
+      - 0-6 Months
+      - 6-12 Months
+      - 12-24 Months
+      - 24+ Months
+      type: string
     Export:
       properties:
         completed_at:
@@ -12003,6 +12038,141 @@ components:
       - id
       - title
       type: object
+    FrameworkAgreementAggregated:
+      properties:
+        countries_covered:
+          type: integer
+        framework_agreements:
+          type: integer
+        item_categories_covered:
+          type: integer
+      required:
+      - countries_covered
+      - framework_agreements
+      - item_categories_covered
+      type: object
+    FrameworkAgreementFilterOptions:
+      properties:
+        coverage:
+          items:
+            type: string
+          type: array
+        goods_service:
+          items:
+            type: string
+          type: array
+        incoterm:
+          items:
+            type: string
+          type: array
+        item_category:
+          items:
+            $ref: '#/components/schemas/CodeName'
+          type: array
+        item_sub_category:
+          items:
+            $ref: '#/components/schemas/CodeName'
+          type: array
+      required:
+      - coverage
+      - goods_service
+      - incoterm
+      - item_category
+      - item_sub_category
+      type: object
+    FrameworkAgreementLineIfrc:
+      description: Adds supplier and price, for IFRC users only (spark.permissions.is_spark_ifrc_user).
+      properties:
+        agreement_id:
+          type: string
+        agreement_line_id:
+          type: string
+        country:
+          nullable: true
+          type: integer
+        coverage:
+          allOf:
+          - $ref: '#/components/schemas/CoverageEnum'
+          nullable: true
+        currency:
+          nullable: true
+          type: string
+        description:
+          nullable: true
+          type: string
+        end_date:
+          format: date
+          nullable: true
+          type: string
+        expiration_period:
+          allOf:
+          - $ref: '#/components/schemas/ExpirationPeriodEnum'
+          readOnly: true
+        goods_service:
+          allOf:
+          - $ref: '#/components/schemas/GoodsServiceEnum'
+          nullable: true
+          title: Goods / service
+        incoterm:
+          nullable: true
+          type: string
+        item_category:
+          nullable: true
+          type: string
+        item_category_code:
+          nullable: true
+          type: string
+        item_code:
+          nullable: true
+          type: string
+        item_name:
+          nullable: true
+          type: string
+        item_sub_category:
+          nullable: true
+          type: string
+        item_sub_category_code:
+          nullable: true
+          type: string
+        owner:
+          type: string
+        region:
+          nullable: true
+          type: integer
+        region_countries_covered:
+          nullable: true
+          title: Region / countries covered
+          type: string
+        shipping_from_country:
+          nullable: true
+          type: string
+        start_date:
+          format: date
+          nullable: true
+          type: string
+        status:
+          nullable: true
+          type: string
+        supplier:
+          nullable: true
+          type: string
+        unit_of_measure:
+          nullable: true
+          type: string
+        unit_price:
+          format: decimal
+          nullable: true
+          pattern: ^-?\d{0,20}(?:\.\d{0,18})?$
+          type: string
+        workflow_status:
+          nullable: true
+          type: string
+      required:
+      - agreement_id
+      - agreement_line_id
+      - expiration_period
+      - owner
+      type: object
     FullEAP:
       description: Mixin adds update nested feature
       properties:
@@ -12993,6 +13163,14 @@ components:
       - id
       - translation_module_original_language
       type: object
+    GoodsServiceEnum:
+      description: |-
+        * `Goods` - Goods
+        * `Services` - Services
+      enum:
+      - Goods
+      - Services
+      type: string
     HealthData:
       description: Mixin adds nested create feature
       properties:
@@ -18371,6 +18549,29 @@ components:
         results:
           items:
             $ref: '#/components/schemas/FormQuestion'
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    PaginatedFrameworkAgreementLineIfrcList:
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?offset=400&limit=100
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?offset=200&limit=100
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: '#/components/schemas/FrameworkAgreementLineIfrc'
           type: array
       required:
       - count
@@ -50779,6 +50980,282 @@ paths:
       - basicAuth: []
       - cookieAuth: []
       - {}
+      tags:
+      - api
+  /api/v2/spark/framework-agreement/:
+    get:
+      description: Supplier and price fields are returned to IFRC users only.
+      operationId: api_v2_spark_framework_agreement_list
+      parameters:
+      - in: query
+        name: item_category_code
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: item_category_code__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - in: query
+        name: item_sub_category_code
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: item_sub_category_code__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - in: query
+        name: incoterm
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: incoterm__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: |-
+          Coverage values, comma separated
+
+          * `Global` - Global
+          * `Regional` - Regional
+          * `Local` - Local
+        explode: true
+        in: query
+        name: coverage
+        schema:
+          items:
+            enum:
+            - Global
+            - Local
+            - Regional
+            nullable: true
+            type: string
+          type: array
+        style: form
+      - description: |-
+          * `Goods` - Goods
+          * `Services` - Services
+        in: query
+        name: goods_service
+        schema:
+          enum:
+          - Goods
+          - Services
+          nullable: true
+          title: Goods / service
+          type: string
+      - description: GO region ids, comma separated
+        explode: true
+        in: query
+        name: region
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
+      - description: GO country ids, comma separated
+        explode: true
+        in: query
+        name: country
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
+      - description: A search term.
+        in: query
+        name: search
+        required: false
+        schema:
+          type: string
+      - description: Which field to use when ordering the results.
+        in: query
+        name: ordering
+        required: false
+        schema:
+          type: string
+      - description: Number of results to return per page.
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+      - description: The initial index from which to return the results.
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: format
+        schema:
+          enum:
+          - csv
+          - json
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFrameworkAgreementLineIfrcList'
+            text/csv:
+              schema:
+                $ref: '#/components/schemas/PaginatedFrameworkAgreementLineIfrcList'
+          description: ''
+      security:
+      - tokenAuth: []
+      - basicAuth: []
+      - cookieAuth: []
+      tags:
+      - api
+  /api/v2/spark/framework-agreement/aggregated/:
+    get:
+      description: Key figures for the live agreements matching the list filters.
+      operationId: api_v2_spark_framework_agreement_aggregated_retrieve
+      parameters:
+      - in: query
+        name: item_category_code
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: item_category_code__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - in: query
+        name: item_sub_category_code
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: item_sub_category_code__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - in: query
+        name: incoterm
+        schema:
+          type: string
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: incoterm__in
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: |-
+          Coverage values, comma separated
+
+          * `Global` - Global
+          * `Regional` - Regional
+          * `Local` - Local
+        explode: true
+        in: query
+        name: coverage
+        schema:
+          items:
+            enum:
+            - Global
+            - Local
+            - Regional
+            nullable: true
+            type: string
+          type: array
+        style: form
+      - description: |-
+          * `Goods` - Goods
+          * `Services` - Services
+        in: query
+        name: goods_service
+        schema:
+          enum:
+          - Goods
+          - Services
+          nullable: true
+          title: Goods / service
+          type: string
+      - description: GO region ids, comma separated
+        explode: true
+        in: query
+        name: region
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
+      - description: GO country ids, comma separated
+        explode: true
+        in: query
+        name: country
+        schema:
+          items:
+            type: integer
+          type: array
+        style: form
+      - description: A search term.
+        in: query
+        name: search
+        required: false
+        schema:
+          type: string
+      - description: Which field to use when ordering the results.
+        in: query
+        name: ordering
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FrameworkAgreementAggregated'
+          description: ''
+      security:
+      - tokenAuth: []
+      - basicAuth: []
+      - cookieAuth: []
+      tags:
+      - api
+  /api/v2/spark/framework-agreement/filter-options/:
+    get:
+      description: Live framework agreement lines (client live-agreement rule applied
+        for today).
+      operationId: api_v2_spark_framework_agreement_filter_options_retrieve
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FrameworkAgreementFilterOptions'
+          description: ''
+      security:
+      - tokenAuth: []
+      - basicAuth: []
+      - cookieAuth: []
       tags:
       - api
   /api/v2/subscription/:
